@@ -18,11 +18,11 @@ permissions:
 
 jobs:
   ci:
-    # 取 9896650 这一版（cicd main）：飞书通知只发私信 —— 每次运行发给提交者，全部检查通过后另发一条
+    # 取 720f04d 这一版（cicd main）：飞书通知只发私信 —— 每次运行发给提交者，全部检查通过后另发一条
     # 管理者验收；不再使用默认群聊，也不再传递 FEISHU_DEFAULT_CHAT_ID。
-    uses: BigStartByXuyb/cicd/.github/workflows/desktop-app.yml@989665093c375c678d30bcbb9365f1ed51494a2e
+    uses: BigStartByXuyb/cicd/.github/workflows/desktop-app.yml@720f04d15b39d0c619cd3b6e32019cf8d607d586
     with:
-      ci_ref: 989665093c375c678d30bcbb9365f1ed51494a2e
+      ci_ref: 720f04d15b39d0c619cd3b6e32019cf8d607d586
     secrets:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
