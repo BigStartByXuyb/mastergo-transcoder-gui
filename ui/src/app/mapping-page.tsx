@@ -14,7 +14,7 @@ import { describeFailure } from "@/lib/describe-failure"
  * 映射表展示：只读。
  *
  * 内容来自后端 /api/mapping —— 它复用插件自己的加载器，所以这里看到的就是流水线实际用的那一份
- * （共享类型表 + 本路线写入规则的合并结果）。页面只负责把它摊开，不做任何判定。
+ * （库组件表 + 本路线写入规则的合并结果）。页面只负责把它摊开，不做任何判定。
  */
 
 // 匹配键的人话说明。键的种类以映射表各族自己的 match 为准，界面不另立清单。
@@ -80,7 +80,7 @@ export function MappingPage() {
         <CardHeader>
           <CardTitle>映射表</CardTitle>
           <CardDescription>
-            只读。内容由插件自己的加载器合并（共享类型表 + 本路线写入规则），与流水线用的是同一份。
+            只读。内容由插件自己的加载器合并（库组件表 + 本路线写入规则），与流水线用的是同一份。
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
@@ -92,7 +92,7 @@ export function MappingPage() {
           </div>
           <div className="text-muted-foreground flex flex-col gap-1 font-mono text-xs break-all">
             <span>写入规则 {mapping.routePath}</span>
-            <span>共享类型表 {mapping.sharedPath}</span>
+            <span>库组件表 {mapping.sharedPath}</span>
           </div>
           <Input
             spellCheck={false}
