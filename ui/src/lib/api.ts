@@ -668,7 +668,7 @@ export type MappingFamily = {
 
 export type MappingView = {
   pluginVersion: string
-  /** 本路线写入规则（extends 指向共享类型表）。 */
+  /** 本路线写入规则（extends 指向库组件表，structureRules 指向结构规则表）。 */
   routePath: string
   sharedPath: string
   families: MappingFamily[]
