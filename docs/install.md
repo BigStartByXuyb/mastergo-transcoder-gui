@@ -93,8 +93,11 @@ winget install BigStart.MasterGoTranscoder
 （先把安装脚本取到本地，再运行它；给客户就直接发这一行）：
 
 ```powershell
-[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; $f="$env:TEMP\install-client.ps1"; Invoke-WebRequest -UseBasicParsing "https://github.com/BigStartByXuyb/mastergo-transcoder-gui/releases/latest/download/install-client.ps1" -OutFile $f; powershell -ExecutionPolicy Bypass -File $f
+[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; $f="$env:TEMP\install-client.ps1"; Invoke-WebRequest -UseBasicParsing "https://github.com/BigStartByXuyb/mastergo-transcoder-gui/releases/latest/download/install-client.ps1" -OutFile $f; powershell -ExecutionPolicy Bypass -File $f -Token "mg_你的令牌" -Launch
 ```
+
+- `-Token` 把 MasterGo 令牌写进用户级环境变量 `MASTERGO_MCP_TOKEN`；不传就装完在「设置 → MasterGo token」里填。
+- `-Launch` 装完直接启动；不需要就删掉。
 
 脚本已经在本机时，直接 `powershell -ExecutionPolicy Bypass -File install-client.ps1` 即可；
 `-File` 后面要的是**真实存在的路径**，在别的目录里跑会报「-File 的实际参数不存在」。
@@ -112,7 +115,7 @@ powershell -ExecutionPolicy Bypass -File install-client.ps1 -ZipUrl <zip 的完�
 
 `-Base` 只用于 GitHub 形状（`<基址>/releases/…`）；本节前面那段取脚本的命令里的基址，就是 `lib/source.js` 的 `DEFAULT_BASE` ——
 默认源只在那一处定义，文档与脚本都被用例盯着不许漂。
-其余参数：`-Version`（默认 latest）、`-Target`（默认 `%LOCALAPPDATA%\MasterGoTranscoder`）、`-NoShortcut`。
+其余参数：`-Version`（默认 latest）、`-Target`（默认 `%LOCALAPPDATA%\MasterGoTranscoder`）、`-NoShortcut`、`-Token`（写 `MASTERGO_MCP_TOKEN`）、`-Launch`（装完启动）。
 
 ## 四、更新与回退
 

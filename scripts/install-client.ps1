@@ -8,6 +8,8 @@
     用法（普通用户权限即可）：
       powershell -ExecutionPolicy Bypass -File install-client.ps1
       powershell -ExecutionPolicy Bypass -File install-client.ps1 -Version 0.6.47
+      # 一条命令装完并配好 MasterGo token、装完直接启动：
+      powershell -ExecutionPolicy Bypass -File install-client.ps1 -Token "mg_你的令牌" -Launch
       # 内网 / GitLab / 任意镜像：地址长什么样由那边决定，这里不猜 —— 直接给 zip 直链与它的 sha256
       powershell -ExecutionPolicy Bypass -File install-client.ps1 -ZipUrl <zip 直链> -Sha256 <64 位哈希>
 
@@ -24,6 +26,8 @@
       -Sha256   上面那个 zip 的 sha256（十六进制）
       -Target   装到哪儿；默认 %LOCALAPPDATA%\MasterGoTranscoder（不需要管理员）
       -NoShortcut 不建桌面快捷方式
+      -Token    同时写入用户级环境变量 MASTERGO_MCP_TOKEN（MasterGo 取数令牌）；不传就装完自己在设置里填
+      -Launch   装完直接启动客户端
 
     装完：双击 Target 下的 mastergo-transcoder.exe，或直接运行它（它缺运行组件时自己补）。
 #>
@@ -35,7 +39,9 @@ param(
     [string] $ZipUrl = "",
     [string] $Sha256 = "",
     [string] $Target = "$env:LOCALAPPDATA\MasterGoTranscoder",
-    [switch] $NoShortcut
+    [switch] $NoShortcut,
+    [string] $Token = "",
+    [switch] $Launch
 )
 
 $ErrorActionPreference = "Stop"
@@ -135,6 +141,29 @@ if (-not $NoShortcut) {
     }
 }
 
+if ($Token) {
+    Step "写入用户级环境变量 MASTERGO_MCP_TOKEN"
+    try {
+        [Environment]::SetEnvironmentVariable("MASTERGO_MCP_TOKEN", $Token, "User")
+        $env:MASTERGO_MCP_TOKEN = $Token
+    }
+    catch {
+        Write-Host ("  token 没写上（不影响安装）：" + $_.Exception.Message) -ForegroundColor Yellow
+    }
+}
+
 Write-Host ""
 Write-Host ("装好了：" + $label + " → " + $Target) -ForegroundColor Green
-Write-Host ("双击 " + $exe + "（或桌面快捷方式）即可；它缺运行组件时自己补。")
+if ($Token) {
+    Write-Host "MasterGo token 已写入用户级环境变量；之后启动的客户端会直接生效。"
+}
+else {
+    Write-Host "MasterGo token 还没配：启动后在「设置 → MasterGo token」里填，或重跑本脚本加 -Token。"
+}
+if ($Launch) {
+    Step "启动客户端"
+    Start-Process -FilePath $exe -WorkingDirectory $Target
+}
+else {
+    Write-Host ("双击 " + $exe + "（或桌面快捷方式）即可；它缺运行组件时自己补。")
+}
