@@ -21,6 +21,7 @@ import { Pager } from "@/app/pager"
 import { useValueRunner } from "@/app/use-action-runner"
 import { useBoardTasks } from "@/app/use-board-tasks"
 import { useIdentityFill } from "@/app/use-identity-fill"
+import { useLibraries } from "@/app/use-libraries"
 import { useOnlyEffective } from "@/app/use-only-effective"
 import { createTasksForMode, taskEntryFailure, taskInputFailure } from "@/app/task-creation-entry"
 import { useRemembered } from "@/app/use-remembered"
@@ -43,6 +44,8 @@ export function BoardPage() {
   // 看板快照与这条线上的失败提示都由 use-board-tasks 一处管（取数、轮询、动作回来的替换）。
   const { board, setBoard, problem, setProblem } = useBoardTasks()
   const [form, setForm] = useRemembered(readBoardForm, writeBoardForm)
+  // 组件库清单来自插件（/api/libraries）：空库列出但不可选，界面不维护库名。
+  const libraries = useLibraries()
   const [busy, setBusy] = useState("")
   const [adding, setAdding] = useState(false)
   const addInFlight = useRef(false)
@@ -266,6 +269,7 @@ export function BoardPage() {
         open={adding}
         form={form}
         modes={board?.modes?.map((item) => item.mode) ?? []}
+        libraries={libraries}
         images={images}
         takesPageImage={takesPageImage}
         runsPipelineAOnly={runsPipelineAOnly}

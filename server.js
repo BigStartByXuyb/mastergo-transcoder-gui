@@ -47,6 +47,7 @@ const { createAutoFill } = require("./lib/autofill.js");
 const { createLayoutRegistrar } = require("./lib/plugin-layout.js");
 const { createPendingQueue } = require("./lib/pending-queue.js");
 const { createMapping } = require("./lib/mapping.js");
+const { createLibraries } = require("./lib/libraries.js");
 const { createUpdate } = require("./lib/update.js");
 const { createPluginUpdate } = require("./lib/plugin-update.js");
 const { createCodex } = require("./lib/codex.js");
@@ -220,6 +221,8 @@ board = createBoard({
 });
 const pendingQueue = createPendingQueue({ runs: runs, board: board, pending: pending });
 const mapping = createMapping({ plugin: PLUGIN });
+// 可选组件库清单：界面「组件库」下拉与建任务时的校验都读它（插件目录是唯一来源）。
+const libraries = createLibraries({ plugin: PLUGIN });
 
 // 「现在能不能换版本」只有一个判据：流水线和看板任务都空着。程序更新与 Codex 共用这一份。
 function busyReason() {
@@ -305,6 +308,7 @@ const routes = createRoutes({
   confirm: confirm,
   pendingQueue: pendingQueue,
   mapping: mapping,
+  libraries: libraries,
   update: update,
   pluginUpdate: pluginUpdate,
   codex: codex,

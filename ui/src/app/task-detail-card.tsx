@@ -7,6 +7,7 @@ import { FailureNote } from "@/app/failure-note"
 import { MergeConflicts } from "@/app/merge-conflicts"
 import type { BoardTask, PipelineStep } from "@/lib/api"
 import { boardStateVariant } from "@/lib/board-state"
+import { libraryLabelOf } from "@/lib/board-library"
 
 /*
  * 任务总览卡片：状态、工作目录、可做的动作（续跑 / 合并 / 冲突裁决）。
@@ -38,6 +39,7 @@ export function TaskDetailCard(props: Props) {
           任务详情
           <Badge variant={boardStateVariant(task.state)}>{task.stateLabel}</Badge>
           <Badge variant="outline">{task.request.mode}</Badge>
+          <Badge variant="outline">组件库 {libraryLabelOf(task)}</Badge>
           {task.request.target && <Badge variant="outline">Target {task.request.target}</Badge>}
           {task.request.ui && <Badge variant="outline">UI {task.request.ui}</Badge>}
           {task.request.stopAfter && <Badge variant="outline">停在 {task.request.stopAfter}</Badge>}

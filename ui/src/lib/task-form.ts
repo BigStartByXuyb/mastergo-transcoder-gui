@@ -49,12 +49,14 @@ export function modePolicyOf(policies: BoardModePolicy[] | undefined, mode: stri
   return (policies || []).find((item) => item.mode === wanted) || null
 }
 
-export type BoardRequestDefaults = Pick<BoardAddBody, "ui" | "autoMerge" | "overwrite" | "stopAfter">
+export type BoardRequestDefaults = Pick<BoardAddBody, "ui" | "autoMerge" | "overwrite" | "stopAfter" | "library">
 export type RequestDefaultsInput = {
   ui: string
   autoMerge: boolean
   overwrite: boolean
   stopAfter: string
+  /** 组件库：auto = 按设计稿识别；空串 = 插件默认库（流水线页的表单没有这一项，按空串走）。 */
+  library?: string
 }
 
 /** 两个入口共用这一份请求默认值归一；A 是否采用固定值仍由 A 的准备模块决定。 */
@@ -63,7 +65,8 @@ export function requestDefaultsOf(input: RequestDefaultsInput): BoardRequestDefa
     ui: input.ui.trim(),
     autoMerge: input.autoMerge,
     overwrite: input.overwrite,
-    stopAfter: input.stopAfter.trim()
+    stopAfter: input.stopAfter.trim(),
+    library: String(input.library ?? "").trim()
   }
 }
 

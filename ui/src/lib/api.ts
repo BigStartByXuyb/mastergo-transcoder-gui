@@ -531,7 +531,11 @@ export type BoardTask = {
     /** 插件 -StopAfter：跑到这一步停下（先出待命名清单，再回来跑后半段）。 */
     stopAfter: string
     overwrite: boolean
+    /** 组件库：auto = 按设计稿自动识别；库 id = 固定用这个库；空串/缺省 = 插件默认库（老任务）。 */
+    library?: string
   }
+  /** 这次实际用了哪个组件库（插件定库后打印、运行管理器解析）：自动识别时就是识别结果。 */
+  libraryResolved?: string
   /** 这次运行在当前进程里的 id；客户端重启后为空或指向已经结束的那次。 */
   jobId: string
   /** 这个任务自己的工作目录（流水线的 -ProjectRoot）。 */
@@ -618,6 +622,8 @@ export type BoardAddBody = {
   stopAfter: string
   /** 目标工程里已经有同名页面时是否替换（对应流水线的「替换已有产物」）。 */
   overwrite: boolean
+  /** 组件库：auto = 按设计稿自动识别；库 id = 固定用这个库；空串/缺省 = 插件默认库。 */
+  library?: string
   /** 创建方会在暂存页面 PNG（如有）后显式启动：看板 tick 不抢跑。 */
   deferStart?: boolean
   items: {
@@ -664,6 +670,15 @@ export type MappingFamily = {
   key: string
   match: MappingMatch | null
   variants: { name: string; fields: Record<string, unknown> }[]
+}
+
+/** 可选组件库的一条：能不能选由库自己说（已登记组件族 = 可用；空库只是占位）。 */
+export type LibraryOption = {
+  id: string
+  name: string
+  /** 已登记的组件族数量（0 = 空库，不可选）。 */
+  variants: number
+  usable: boolean
 }
 
 export type MappingView = {
@@ -1082,6 +1097,8 @@ export const api = {
     ),
   pendingList: () => request<{ ok: true; queue: PendingQueue }>("/api/pending/list"),
   mapping: () => request<{ ok: true; mapping: MappingView }>("/api/mapping"),
+  /** 可选组件库清单：来自插件 references/libraries（可用与否由库自己说）。 */
+  libraries: () => request<{ ok: true; libraries: LibraryOption[] }>("/api/libraries"),
   artifacts: (projectRoot: string, target: string) =>
     request<{ ok: true; artifacts: Artifacts }>(
       "/api/artifacts?projectRoot=" + encodeURIComponent(projectRoot) + "&target=" + encodeURIComponent(target)

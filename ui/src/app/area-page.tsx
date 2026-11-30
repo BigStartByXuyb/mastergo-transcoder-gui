@@ -13,6 +13,7 @@ import { api } from "@/lib/api"
 import { areaLabel, type AreaEntry } from "@/lib/areas"
 import { useOnlyEffective } from "@/app/use-only-effective"
 import { boardStateVariant } from "@/lib/board-state"
+import { libraryLabelOf } from "@/lib/board-library"
 import { coverageOf, visibleByCoverage } from "@/lib/board-effective"
 import { describeFailure } from "@/lib/describe-failure"
 
@@ -162,8 +163,14 @@ export function AreaPage(props: Props) {
                   步数分母只取现成来源：后端给的进度分母（契约步数，lib/board.js 的 progressOf）没有时
                   退回这一页登记表的步数 —— 界面不另写一个数。
                 */}
-                <span className="text-muted-foreground text-xs tabular-nums">
-                  {task.request.mode} · {done}/{task.progress?.total || task.steps.length}
+                <span className="text-muted-foreground flex min-w-0 flex-col text-xs tabular-nums">
+                  <span>
+                    {task.request.mode} · {done}/{task.progress?.total || task.steps.length}
+                  </span>
+                  {/* 组件库与任务详情同一口径（lib/board-library）：列窄，放不下就截断，悬停看全。 */}
+                  <span className="truncate" title={"组件库 " + libraryLabelOf(task)}>
+                    库 {libraryLabelOf(task)}
+                  </span>
                 </span>
                 <span className="text-muted-foreground text-xs tabular-nums">{task.updatedAt.slice(11, 19)}</span>
                 <Button size="sm" variant="outline" onClick={() => props.onOpenTask(task.id)}>

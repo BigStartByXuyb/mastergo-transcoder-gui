@@ -28,7 +28,7 @@ const IDENTITY = {
 } as unknown as ReturnType<typeof useIdentityFill>
 
 function form(patch: Partial<BoardTaskForm> = {}): BoardTaskForm {
-  return { projectRoot: "", ui: "", mode: "A", autoMerge: true, overwrite: false, stopAfter: "", links: LINK, ...patch }
+  return { projectRoot: "", ui: "", mode: "A", autoMerge: true, overwrite: false, stopAfter: "", links: LINK, library: "auto", ...patch }
 }
 
 function show(patch: Partial<Parameters<typeof BoardNewTaskDialog>[0]> = {}) {
@@ -39,6 +39,7 @@ function show(patch: Partial<Parameters<typeof BoardNewTaskDialog>[0]> = {}) {
       open={true}
       form={form()}
       modes={["A", "B", "AB"]}
+      libraries={[]}
       images={{}}
       takesPageImage={true}
       runsPipelineAOnly={true}
@@ -67,6 +68,8 @@ describe("BoardNewTaskDialog 的选图", () => {
     expect(screen.getByText("第 1 行")).toBeTruthy()
     expect(screen.getByText("第 2 行")).toBeTruthy()
     expect(screen.getByText("路线")).toBeTruthy()
+    expect(screen.getByText("组件库")).toBeTruthy()
+    expect(screen.getByText("自动识别")).toBeTruthy()
     expect(screen.getByText("页面 PNG").closest("section")?.textContent).toContain("必填参数")
     expect(screen.queryByLabelText("Ui 前缀")).toBeNull()
     expect(screen.queryByLabelText("停在某一步")).toBeNull()

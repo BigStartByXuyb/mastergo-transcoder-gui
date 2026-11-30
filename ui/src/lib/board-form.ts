@@ -8,6 +8,9 @@ import { normalizeStoredMode, type TaskMode } from "@/lib/task-form"
 
 const STORAGE_KEY = "mastergo-transcoder-gui.board"
 
+/** 组件库「自动识别」：插件按设计稿的组件实例判定用哪个库（唯一取值口径在这里）。 */
+export const AUTO_LIBRARY = "auto"
+
 export type BoardTaskForm = {
   projectRoot: string
   ui: string
@@ -16,6 +19,8 @@ export type BoardTaskForm = {
   overwrite: boolean
   stopAfter: string
   links: string
+  /** 组件库：auto（默认）或库 id。 */
+  library: string
 }
 
 export const EMPTY_BOARD_FORM: BoardTaskForm = {
@@ -25,7 +30,8 @@ export const EMPTY_BOARD_FORM: BoardTaskForm = {
   autoMerge: true,
   overwrite: false,
   stopAfter: "",
-  links: ""
+  links: "",
+  library: AUTO_LIBRARY
 }
 
 export function readBoardForm(): BoardTaskForm {
@@ -36,7 +42,9 @@ export function readBoardForm(): BoardTaskForm {
     autoMerge: raw.autoMerge !== false,
     overwrite: raw.overwrite === true,
     stopAfter: String(raw.stopAfter ?? ""),
-    links: String(raw.links ?? "")
+    links: String(raw.links ?? ""),
+    // 老表单没有这个字段：缺省按自动识别（与新建任务的默认一致）。
+    library: raw.library ? String(raw.library) : AUTO_LIBRARY
   }))
 }
 

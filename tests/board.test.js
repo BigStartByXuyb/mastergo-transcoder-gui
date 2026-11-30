@@ -75,6 +75,7 @@ function caseAdd(fx) {
   const board = fx.board();
   const result = board.add({
     projectRoot: fx.project,
+    library: "dicing",
     ui: "F3",
     mode: "A",
     autoMerge: false,
@@ -90,6 +91,7 @@ function caseAdd(fx) {
   assert.strictEqual(task.request.mode, "A");
   assert.strictEqual(task.request.ui, "F3");
   assert.strictEqual(task.request.stopAfter, "discover", "停点要落到任务上");
+  assert.strictEqual(task.request.library, "dicing", "组件库要落到任务上");
   assert.strictEqual(task.request.overwrite, true);
   assert.strictEqual(task.autoMerge, false);
   assert.strictEqual(task.request.fileId, "204689197363903", "链接解析出的 fileId");
@@ -98,6 +100,7 @@ function caseAdd(fx) {
   const again = board.add({ projectRoot: fx.project, stopAfter: "bundle", items: [{ link: LINK, target: "B2" }] });
   const second = again.board.tasks.find((item) => item.id === again.created[0]);
   assert.strictEqual(second.request.stopAfter, "bundle", "任务级停点也要落到任务上");
+  assert.strictEqual(second.request.library, "", "没给组件库时留空（插件按默认库跑）");
   assert.strictEqual(second.request.mode, "B", "没给路线时用默认 B");
 
   assert.throws(
@@ -120,6 +123,7 @@ async function caseStart(fx) {
     ui: "F3",
     overwrite: true,
     stopAfter: "discover",
+    library: "auto",
     items: [{ link: LINK, target: "Align", mode: "B" }]
   });
   const id = added.created[0];
@@ -138,6 +142,7 @@ async function caseStart(fx) {
   assert.strictEqual(request.projectRoot, task.workDir, "执行引擎的 -ProjectRoot 是工作目录");
   assert.strictEqual(request.origin, "board");
   assert.strictEqual(request.stopAfter, "discover", "停点要传到执行引擎");
+  assert.strictEqual(request.library, "auto", "组件库要传到执行引擎（auto = 插件按设计稿识别）");
   assert.strictEqual(request.overwrite, true);
   assert.strictEqual(request.ui, "F3");
   assert.strictEqual(request.fileId, "204689197363903");
