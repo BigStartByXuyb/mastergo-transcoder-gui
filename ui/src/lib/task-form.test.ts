@@ -99,6 +99,14 @@ describe("task-form", () => {
       autoMerge: false,
       overwrite: true,
       stopAfter: " discover "
-    })).toEqual({ ui: "F3", autoMerge: false, overwrite: true, stopAfter: "discover" })
+    })).toEqual({ ui: "F3", autoMerge: false, overwrite: true, stopAfter: "discover", library: "" })
+    // 组件库与别的默认值同一处归一：没给（流水线页的表单）留空，给了就去空白。
+    expect(requestDefaultsOf({
+      ui: "",
+      autoMerge: true,
+      overwrite: false,
+      stopAfter: "",
+      library: " auto "
+    }).library).toBe("auto")
   })
 })

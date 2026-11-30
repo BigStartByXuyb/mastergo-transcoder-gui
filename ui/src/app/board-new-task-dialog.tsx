@@ -5,6 +5,7 @@ import { BoardImageRows } from "@/app/board-image-rows"
 import type { useIdentityFill } from "@/app/use-identity-fill"
 import { Button } from "@/components/ui/button"
 import { FIELD_GROUPS, FieldGroup } from "@/app/field-group"
+import { LibraryField } from "@/app/library-field"
 import { ModeField } from "@/app/mode-field"
 import { SWITCH_ROWS, SwitchRow } from "@/app/switch-row"
 import {
@@ -18,6 +19,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import type { LibraryOption } from "@/lib/api"
 import type { BoardTaskForm } from "@/lib/board-form"
 import { parseBoardRows, singlePageAllowsUnclaimedImage } from "@/lib/board-items"
 import { PIPELINE_A_FIXED_HINT, startActionLabel } from "@/lib/task-form"
@@ -32,6 +34,8 @@ export function BoardNewTaskDialog(props: {
   open: boolean
   form: BoardTaskForm
   modes: readonly string[]
+  /** 组件库清单（插件 references/libraries）：默认自动识别；空库列出但不可选。 */
+  libraries: LibraryOption[]
   /** 按链接记的位图：一行一份（同一链接就是同一页）。 */
   images: Record<string, File>
   takesPageImage: boolean
@@ -94,6 +98,11 @@ export function BoardNewTaskDialog(props: {
               value={form.mode}
               modes={props.modes}
               onChange={(mode) => props.onChange({ ...form, mode: mode as BoardTaskForm["mode"] })}
+            />
+            <LibraryField
+              value={form.library}
+              libraries={props.libraries}
+              onChange={(library) => props.onChange({ ...form, library })}
             />
             {/* 一行一个页面：走 A 路线时每行各配一张页面 PNG（一个任务一份）。 */}
             {props.takesPageImage && (

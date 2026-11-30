@@ -137,7 +137,8 @@ async function casePlanAndRequest() {
     mode: "AB",
     stopAfter: "discover",
     overwrite: true,
-    allowEmptyLedger: true
+    allowEmptyLedger: true,
+    library: "auto"
   });
   assert.deepStrictEqual(job.plan, ["A", "B"], "AB = 先 A 后 B");
   assert.deepStrictEqual(job.runs.map((run) => run.mode), ["mw-wpf", "mtslg-iocontrol"]);
@@ -145,6 +146,7 @@ async function casePlanAndRequest() {
   assert.strictEqual(job.request.layerId, "1872:60904");
   assert.strictEqual(job.request.ui, "F3");
   assert.strictEqual(job.request.stopAfter, "discover");
+  assert.strictEqual(job.request.library, "auto", "组件库要跟着请求走");
   assert.strictEqual(job.request.overwrite, true);
   assert.strictEqual(job.request.origin, "pipeline", "默认来源是流水线页");
   assert.strictEqual(Object.keys(job.runs[0].steps).length, 12, "步骤表按契约的 12 步");
@@ -154,11 +156,13 @@ async function casePlanAndRequest() {
   const command = first.args[first.args.length - 1];
   assert.strictEqual(first.command, "pwsh");
   assert.match(command, /-Mode 'mw-wpf'/, "AB 第一条先跑 A");
-  for (const flag of ["-StopAfter 'discover'", "-Ui 'F3'", "-Overwrite", "-AllowEmptyLedger", "-Target 'F3Align'"]) {
+  for (const flag of ["-StopAfter 'discover'", "-Ui 'F3'", "-Overwrite", "-AllowEmptyLedger", "-Target 'F3Align'", "-Library 'auto'"]) {
     assert.ok(command.includes(flag), "命令行必须带 " + flag);
   }
-  await ok(fx, ["[01] 取数", "      ok  1.0s  ", "[02] 结构化快照", "      ok  2.0s  "]);
+  await ok(fx, ["组件库: laser（激光-团队组件库）", "[01] 取数", "      ok  1.0s  ", "[02] 结构化快照", "      ok  2.0s  "]);
   await flush();
+  /* 「组件库: …」一行由运行管理器解析：自动识别时这就是识别结果，界面按它显示实际用的库。 */
+  assert.strictEqual(fx.manager.status(job.id).runs[0].library, "laser", "插件 stdout 的选库行要解析进运行状态");
 }
 
 async function caseValidation() {
